@@ -1,8 +1,10 @@
+---
 global:
   imagePullPolicy: Always
   vault:
     host: <your-vault-host-ip>
     name: vault
+    port: "8200"
     vaultToken: someToken
 
 frontend:
@@ -13,18 +15,20 @@ frontend:
   service:
     port: 80
   ingress:
-    host: <your-id-or-login>.2sem.students-projects.ru
+    host: sausage-store.example.com
     path: /
     pathType: Prefix
   containerPort: 80
-  image: <your-dockerhub>/sausage-frontend:latest
+  image:
+    repository: <your-dockerhub>/sausage-frontend
+    tag: latest
   resources:
     requests:
-      memory: "128Mi"
-      cpu: "100m"
+      memory: "64Mi"
+      cpu: "50m"
     limits:
       memory: "128Mi"
-      cpu: "1"
+      cpu: "200m"
   nginxConf: nginx.conf
 
 backend:
@@ -45,14 +49,16 @@ backend:
     rollingUpdate:
       maxUnavailable: 50%
       maxSurge: 20%
-  image: <your-dockerhub>/sausage-backend:latest
+  image:
+    repository: <your-dockerhub>/sausage-backend
+    tag: latest
   imagePullPolicy: Always
   resources:
     requests:
-      memory: "256Mi"
-      cpu: "100m"
+      memory: "384Mi"
+      cpu: "200m"
     limits:
-      memory: "512Mi"
+      memory: "768Mi"
       cpu: "1"
   containerPort: 8080
   livenessProbe:
@@ -64,6 +70,7 @@ backend:
     timeoutSeconds: 1
     failureThreshold: 6
   vpa:
+    enabled: false
     updatePolicy:
       updateMode: "Auto"
     resourcePolicy:
@@ -86,23 +93,25 @@ backend-report:
   env:
     port: 8080
     db: mongodb://reports:reportspassword@mongodb:27017/sausage-store
-  image: <your-dockerhub>/sausage-backend-report:latest
+  image:
+    repository: <your-dockerhub>/sausage-backend-report
+    tag: latest
   resources:
     requests:
-      memory: "128Mi"
-      cpu: "0.1"
+      memory: "64Mi"
+      cpu: "50m"
     limits:
       memory: "256Mi"
-      cpu: "0.2"
+      cpu: "200m"
   minReplicas: 1
-  maxReplicas: 5
+  maxReplicas: 3
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 75
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 75
   containerPort: 8080
 
 
@@ -114,6 +123,13 @@ infra:
       POSTGRES_PASSWORD: "passwordstore"
       PGDATA: /var/lib/postgresql/data/pgdata
     containerPort: 5432
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "50m"
+      limits:
+        memory: "256Mi"
+        cpu: "300m"
   mongodb:
     env:
       MONGO_INITDB_ROOT_USERNAME: root
@@ -122,3 +138,18 @@ infra:
       MONGO_REPORTS_USERNAME: reports
       MONGO_REPORTS_PASSWORD: reportspassword
     containerPort: 27017
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "50m"
+      limits:
+        memory: "256Mi"
+        cpu: "300m"
+    initJob:
+      resources:
+        requests:
+          memory: "64Mi"
+          cpu: "50m"
+        limits:
+          memory: "128Mi"
+          cpu: "100m"

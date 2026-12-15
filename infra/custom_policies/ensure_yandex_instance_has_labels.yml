@@ -1,0 +1,11 @@
+---
+metadata:
+  id: CKV_SAUSAGE_1
+  name: Ensure yandex_compute_instance has labels
+  category: GENERAL
+definition:
+  cond_type: attribute
+  resource_types:
+    - yandex_compute_instance
+  attribute: labels
+  operator: exists

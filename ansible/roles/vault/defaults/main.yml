@@ -1,0 +1,7 @@
+---
+vault_image: hashicorp/vault:1.17
+vault_container_name: vault
+vault_host_port: 8200
+vault_container_port: 8200
+vault_restart_policy: unless-stopped
+vault_api_addr: "http://127.0.0.1:{{ vault_host_port }}"

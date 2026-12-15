@@ -1,4 +1,7 @@
 .env
 .github
 authorized_key.json
+infra/authorized_key.json
+*.tfstate*
 infra/.terraform*
+!infra/.terraform.lock.hcl

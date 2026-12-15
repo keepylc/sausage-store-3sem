@@ -1,0 +1,7 @@
+---
+external-checks-dir:
+  - ./custom_policies
+skip-check:
+  - CKV_YC_2
+soft-fail: true
+output: cli

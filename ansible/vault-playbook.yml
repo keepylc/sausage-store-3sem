@@ -1,0 +1,7 @@
+---
+- name: Install Docker and run Vault on the dev VM
+  hosts: dev
+  become: true
+  roles:
+    - docker
+    - vault

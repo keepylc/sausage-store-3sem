@@ -1,0 +1,52 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sausage-store
+  namespace: argocd
+spec:
+  project: <gitlab-login>
+  source:
+    repoURL: https://nexus.infra.students-projects.ru/repository/<nexus-helm-repo>/
+    chart: sausage-store
+    targetRevision: "1.0.<pipeline-iid>"
+    helm:
+      values: |
+        global:
+          vault:
+            host: <dev-vm-ip>
+            port: "8200"
+            vaultToken: "<vault-token>"
+        frontend:
+          image:
+            repository: <dockerhub-username>/sausage-frontend
+            tag: "<git-sha>"
+          ingress:
+            host: <gitlab-login>.2sem.students-projects.ru
+        backend:
+          image:
+            repository: <dockerhub-username>/sausage-backend
+            tag: "<git-sha>"
+        backend-report:
+          image:
+            repository: <dockerhub-username>/sausage-backend-report
+            tag: "<git-sha>"
+          env:
+            db: "mongodb://reports:<mongo-reports-password>@mongodb:27017/sausage-store"
+        infra:
+          postgresql:
+            env:
+              POSTGRES_PASSWORD: "<postgres-password>"
+          mongodb:
+            env:
+              MONGO_INITDB_ROOT_PASSWORD: "<mongo-root-password>"
+              MONGO_REPORTS_PASSWORD: "<mongo-reports-password>"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: <namespace-from-activation>
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=false

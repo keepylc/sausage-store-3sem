@@ -3,30 +3,25 @@
 # ==================================
 
 terraform {
+  required_version = ">= 1.5.0"
+
   required_providers {
     yandex = {
-      source  = "yandex-cloud/yandex"
+      source = "yandex-cloud/yandex"
     }
   }
-  required_version = ">= 0.13"
 
-
+  # Addresses and credentials are supplied via TF_HTTP_* environment
+  # variables (GitLab-managed Terraform state).
   backend "http" {
-    address = "<repo-address>"
-    lock_address="<repo-address>"
-    unlock_address="<repo-address>"
-    lock_method="POST"
-    unlock_method="DELETE"
-    retry_wait_min=5
-    username = "terraform"
+    lock_method   = "POST"
+    unlock_method = "DELETE"
   }
-
 }
 
+# CI exports YC_SERVICE_ACCOUNT_KEY_FILE from AUTHORIZED_KEY.
 provider "yandex" {
-  service_account_key_file = "authorized_key.json"
   cloud_id  = var.cloud_id
   folder_id = var.folder_id
-  zone      = "ru-central1-a"
+  zone      = var.zone
 }
-

@@ -1,0 +1,38 @@
+---
+# yamllint configuration for the infrastructure/CI YAML in this repository.
+#
+# Syntax/parser checks stay enabled. Only rules that conflict with the real
+# files are relaxed:
+#   - line-length: CI commands and ArgoCD URLs are legitimately long;
+#   - truthy: accept the values used by the existing manifests;
+#   - document-start: not every YAML file starts with an explicit `---`.
+#
+# Helm chart templates contain Go template actions and are not valid YAML until
+# rendered, so they are validated with `helm lint` / `helm template` instead.
+# Application source directories are out of scope for infrastructure linting.
+extends: default
+
+ignore: |
+  .git/
+  backend/
+  frontend/
+  backend-report/
+  sausage-store-chart/templates/
+  sausage-store-chart/charts/*/templates/
+
+rules:
+  document-start: disable
+  truthy: disable
+  line-length:
+    max: 200
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  # Keep this file compatible with ansible-lint's embedded yamllint checks.
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable
+  braces:
+    max-spaces-inside: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
