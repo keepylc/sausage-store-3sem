@@ -29,8 +29,9 @@ default:
 
 security_scan:
   stage: tests
-  image: bridgecrew/checkov:3.2.0
-  entrypoint: [""]
+  image:
+    name: bridgecrew/checkov:3.2.0
+    entrypoint: [""]
   script:
     - cd infra
     - checkov -d . --config-file .checkov.yml
@@ -160,8 +161,9 @@ build-and-push-images:
 
 package-helm-chart:
   stage: package
-  image: alpine/helm:3.14.4
-  entrypoint: [""]
+  image:
+    name: alpine/helm:3.14.4
+    entrypoint: [""]
   needs:
     - build-and-push-images
   rules:
