@@ -18,6 +18,8 @@ default:
     entrypoint: [""]
 
 .terraform_job:
+  tags:
+    - docker
   before_script:
     - echo "$AUTHORIZED_KEY" | base64 -d > infra/authorized_key.json
     - export YC_SERVICE_ACCOUNT_KEY_FILE="$CI_PROJECT_DIR/infra/authorized_key.json"
@@ -29,6 +31,8 @@ default:
 
 security_scan:
   stage: tests
+  tags:
+    - docker
   image:
     name: bridgecrew/checkov:3.2.0
     entrypoint: [""]
@@ -99,6 +103,8 @@ terratest:
 
 ansible-deploy:
   stage: ansible_deploy
+  tags:
+    - docker
   image: python:3.12-slim
   rules:
     - if: '$OPERATION == "ansible"'
@@ -135,6 +141,8 @@ destroy:
 
 build-and-push-images:
   stage: build
+  tags:
+    - docker
   image: docker:24
   services:
     - docker:24-dind
@@ -161,6 +169,8 @@ build-and-push-images:
 
 package-helm-chart:
   stage: package
+  tags:
+    - docker
   image:
     name: alpine/helm:3.14.4
     entrypoint: [""]
