@@ -141,6 +141,11 @@ Run a pipeline with `OPERATION=terraform`:
    (`allow_failure: false`) and never calls `InitAndApply` or `destroy`.
 5. `destroy` is manual only and is used for teardown.
 
+The shared Docker runner cannot reach `registry.terraform.io` directly
+(HashiCorp geo-block), so `TF_CLI_CONFIG_FILE` points to `infra/terraform.rc`,
+which installs providers through the Yandex Cloud mirror
+`https://terraform-mirror.yandexcloud.net/`.
+
 ### 2. Ansible and Vault
 
 Run a pipeline with `OPERATION=ansible`. The `ansible-deploy` job installs
