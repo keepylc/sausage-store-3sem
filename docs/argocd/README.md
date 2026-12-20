@@ -14,10 +14,10 @@ The chart version is `1.0.<pipeline-iid>`, where `<pipeline-iid>` is the numeric
 `CI_PIPELINE_IID` of the pipeline that ran `package-helm-chart`. The namespace
 is the exact value issued at
 <https://infra.education-services.ru/activate/devops-magistracy-project-3sem>
-and must match `r-devops-magistracy-project*`. Use the immutable
-`CI_COMMIT_SHORT_SHA` image tags built by the pipeline, not `latest`.
+and must match the ArgoCD project destinations (`ep-namespace-*`). Use the
+immutable `CI_COMMIT_SHORT_SHA` image tags built by the pipeline, not `latest`.
 
-The ingress host is exactly `<gitlab-login>.2sem.students-projects.ru`; the
+The ingress host is exactly `s15849725.2sem.students-projects.ru`; the
 chart keeps class `nginx` and TLS secret
 `2sem-students-projects-wildcard-secret`.
 
@@ -27,19 +27,19 @@ chart keeps class `nginx` and TLS secret
 2. Set **Type** to `HELM`, **Name** to `sausage-store-nexus`, and **URL** to:
 
    ```text
-   https://nexus.infra.students-projects.ru/repository/<nexus-helm-repo>/
+   https://nexus.infra.students-projects.ru/repository/s15849725-helm/
    ```
 
    Enter the Nexus username and password (`NEXUS_USER` and `NEXUS_PASSWORD`),
    then click **Connect**. Keep the trailing slash in the repository URL.
-3. Open **Settings → Projects → `<gitlab-login>`** and edit the project:
+3. Open **Settings → Projects → `s15849725`** and edit the project:
    - add the repository URL above to **Source Repositories**;
    - add destination server `https://kubernetes.default.svc` and the exact
      issued namespace to **Destinations**;
    - save the project.
 4. Open **Applications → New App** and fill in:
    - **Application Name:** `sausage-store`;
-   - **Project:** `<gitlab-login>`;
+   - **Project:** `s15849725`;
    - **Repository URL:** the Nexus URL from step 2;
    - **Chart:** `sausage-store`;
    - **Version:** `1.0.<pipeline-iid>`;

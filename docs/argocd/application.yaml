@@ -5,9 +5,9 @@ metadata:
   name: sausage-store
   namespace: argocd
 spec:
-  project: <gitlab-login>
+  project: s15849725
   source:
-    repoURL: https://nexus.infra.students-projects.ru/repository/<nexus-helm-repo>/
+    repoURL: https://nexus.infra.students-projects.ru/repository/s15849725-helm/
     chart: sausage-store
     targetRevision: "1.0.<pipeline-iid>"
     helm:
@@ -22,7 +22,7 @@ spec:
             repository: <dockerhub-username>/sausage-frontend
             tag: "<git-sha>"
           ingress:
-            host: <gitlab-login>.2sem.students-projects.ru
+            host: s15849725.2sem.students-projects.ru
         backend:
           image:
             repository: <dockerhub-username>/sausage-backend

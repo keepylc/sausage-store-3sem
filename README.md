@@ -216,7 +216,7 @@ Follow [docs/argocd/README.md](docs/argocd/README.md) for the UI steps. Use the
 chart version `1.0.<pipeline-iid>` produced by `package-helm-chart`, the
 immutable `CI_COMMIT_SHORT_SHA` image tags (not `latest`), the issued namespace,
 the Vault host/token, and ingress host
-`<gitlab-login>.2sem.students-projects.ru`.
+`s15849725.2sem.students-projects.ru`.
 
 [docs/argocd/application.yaml](docs/argocd/application.yaml) enables auto-sync
 with `prune: false` and `selfHeal: false`: new chart revisions are synced
