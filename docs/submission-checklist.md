@@ -24,7 +24,7 @@ Application.
 | --- | --- |
 | `<github-login>` | GitHub account that owns the public `sausage-store` repository. |
 | `<gitlab-login>` | `s15849725` — course GitLab login; also the ArgoCD project name. |
-| `<namespace-from-activation>` | Exact namespace issued at <https://infra.education-services.ru/activate/devops-magistracy-project-3sem>; must match the ArgoCD project destinations (`ep-namespace-*`). |
+| `<namespace-from-activation>` | `ep-namespace-1ba945ed6f7d40bf80740697-g1` — issued at <https://infra.education-services.ru/activate/devops-magistracy-project-3sem>; matches the ArgoCD project destinations (`ep-namespace-*`). |
 | `<nexus-helm-repo>` | `s15849725-helm` — hosted Helm repository in Nexus. |
 | `<dockerhub-username>` | Docker Hub namespace used as `DOCKERHUB_USERNAME`. |
 | `<dev-vm-ip>` | `vm_dev_external_ip` Terraform output / `apply` dotenv artifact. |

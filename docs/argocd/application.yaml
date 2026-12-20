@@ -43,7 +43,7 @@ spec:
               MONGO_REPORTS_PASSWORD: "<mongo-reports-password>"
   destination:
     server: https://kubernetes.default.svc
-    namespace: <namespace-from-activation>
+    namespace: ep-namespace-1ba945ed6f7d40bf80740697-g1
   syncPolicy:
     automated:
       prune: false

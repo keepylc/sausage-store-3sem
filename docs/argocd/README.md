@@ -11,10 +11,10 @@ real tokens or passwords.
 ## Values to fill in
 
 The chart version is `1.0.<pipeline-iid>`, where `<pipeline-iid>` is the numeric
-`CI_PIPELINE_IID` of the pipeline that ran `package-helm-chart`. The namespace
-is the exact value issued at
-<https://infra.education-services.ru/activate/devops-magistracy-project-3sem>
-and must match the ArgoCD project destinations (`ep-namespace-*`). Use the
+`CI_PIPELINE_IID` of the pipeline that ran `package-helm-chart`. The namespace is
+`ep-namespace-1ba945ed6f7d40bf80740697-g1` (the value issued at
+<https://infra.education-services.ru/activate/devops-magistracy-project-3sem>);
+it matches the ArgoCD project destinations (`ep-namespace-*`). Use the
 immutable `CI_COMMIT_SHORT_SHA` image tags built by the pipeline, not `latest`.
 
 The ingress host is exactly `s15849725.2sem.students-projects.ru`; the
@@ -32,11 +32,12 @@ chart keeps class `nginx` and TLS secret
 
    Enter the Nexus username and password (`NEXUS_USER` and `NEXUS_PASSWORD`),
    then click **Connect**. Keep the trailing slash in the repository URL.
-3. Open **Settings → Projects → `s15849725`** and edit the project:
-   - add the repository URL above to **Source Repositories**;
-   - add destination server `https://kubernetes.default.svc` and the exact
-     issued namespace to **Destinations**;
-   - save the project.
+3. Open **Settings → Projects → `s15849725`** and verify the project allows:
+   - the repository URL above in **Source Repositories** (currently `*`);
+   - destination server `https://kubernetes.default.svc` and the namespace
+     `ep-namespace-1ba945ed6f7d40bf80740697-g1` in **Destinations** (currently
+     `ep-namespace-*`).
+   No edits are needed if these values are already present.
 4. Open **Applications → New App** and fill in:
    - **Application Name:** `sausage-store`;
    - **Project:** `s15849725`;
@@ -46,7 +47,7 @@ chart keeps class `nginx` and TLS secret
    - **Helm values:** paste the contents of `spec.source.helm.values` from
      `application.yaml` after replacing all placeholders;
    - **Cluster URL:** `https://kubernetes.default.svc`;
-   - **Namespace:** `<namespace-from-activation>`.
+   - **Namespace:** `ep-namespace-1ba945ed6f7d40bf80740697-g1`.
 
    Alternatively, open **Edit as YAML**, paste the complete
    `application.yaml`, replace every placeholder, and create it.
