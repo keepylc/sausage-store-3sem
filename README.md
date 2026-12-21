@@ -63,12 +63,12 @@ frontend ──> backend ──> PostgreSQL
 | Yandex Cloud / folder | `cloud-brailserver` / `b1gujdcg7oeo2ven4css` / `b1ghv4fnphto7fnpj44g` |
 | Terraform state | GitLab project `225`, state `sausage-store` |
 | VMs | `vm-dev` `89.169.141.226`, `vm-prod` `89.169.148.155` |
-| Vault | `http://89.169.141.226:8200`, dev mode, KV v2 `kv/sausage-store` |
+| Vault | <http://89.169.141.226:8200>, dev mode, KV v2 `kv/sausage-store` |
 | Kubernetes namespace | `ep-namespace-1ba945ed6f7d40bf80740697-g1` |
 | ArgoCD project / Application | `s15849725` / `sausage-store-s15849725` |
 | ArgoCD Application URL | <https://argocd.infra.students-projects.ru/applications/sausage-store-s15849725> |
 | Ingress | <https://s15849725.2sem.students-projects.ru> |
-| Nexus Helm repository | `s15849725-helm` |
+| Nexus Helm repository | <https://nexus.infra.students-projects.ru/repository/s15849725-helm/> (`s15849725-helm`) |
 | Deployed chart / image tag | `1.0.28` / `cba86c42` |
 | Docker Hub images | `keepylc/sausage-backend`, `keepylc/sausage-frontend`, `keepylc/sausage-backend-report` |
 
@@ -103,6 +103,10 @@ variables.
   update temporarily does not exceed the namespace memory-request quota.
 - `mongodb-init` is a regular idempotent Job (no Helm hook annotations) so ArgoCD
   runs it after MongoDB is ready; it creates the `reports` user only if missing.
+- No NetworkPolicy is required in the assigned namespace: pods can reach Vault on
+  the dev VM, and the live backend successfully read `kv/sausage-store` and
+  served `/api/products`. Backend liveness tolerates about 3m15s of Java startup
+  (the live pod started in about 20s).
 - The ArgoCD Application is named `sausage-store-s15849725` because other
   students deploy Applications named `sausage-store` in the shared ArgoCD.
 - Vault runs in dev mode for the course: in-memory storage, no TLS, root token in
@@ -114,7 +118,8 @@ variables.
 ### Accounts and services
 
 - Yandex Cloud folder, cloud/folder IDs and a service-account key JSON
-  (`authorized_key.json`). The key is never committed.
+  (`authorized_key.json`). The key is never committed. The folder needs quota
+  for two VMs (2 vCPU / 2 GB each); ask the curator if the quota is exhausted.
 - An SSH key pair. The public key goes to `TF_VAR_ssh_public_key`; the private
   key goes to the `SSH_PRIVATE_KEY` File variable.
 - A project on the course GitLab with CI/CD variables configured and a runner
@@ -190,7 +195,7 @@ By default state authentication uses `CI_JOB_TOKEN`. Set the two optional
 | `NEXUS_URL` | Yes | Nexus base URL, for example `https://nexus.infra.students-projects.ru` (no trailing slash). |
 | `NEXUS_HELM_REPO` | Yes | Name of the existing Nexus **hosted Helm** repository. |
 | `NEXUS_USER` | Yes | Nexus user allowed to upload to the hosted Helm repository. |
-| `NEXUS_PASSWORD` | Yes | Nexus password or token (masked). |
+| `NEXUS_PASSWORD` | Yes | Nexus password (masked). In the course Nexus the username and password are both the student GitLab login; do not change the Nexus password through SSO, or CI basic auth can start returning `401`. |
 
 For the manual ArgoCD step, save the Vault token as a masked `VAULT_TOKEN`
 variable (or another secure local store). It is not consumed by the CI jobs; it

@@ -59,7 +59,7 @@ ingress `https://s15849725.2sem.students-projects.ru` returns the frontend and
 | Manual `vault status` and `vault kv put kv/sausage-store ...`; Vault reachable on `http://<dev-vm-ip>:8200` | [../README.md](../README.md#manual-vault-setup-on-the-dev-vm), `ansible/roles/vault/`, `infra/vpc.tf` | `vault kv get`, `curl http://<dev-vm-ip>:8200/v1/sys/health` after deploy. |
 | `OPERATION=k8s` builds/pushes three images with SHA and `latest` | `.gitlab-ci.yml` (`build-and-push-images`) | Run in course GitLab. |
 | Manual Helm package `1.0.$CI_PIPELINE_IID` and upload to Nexus | `.gitlab-ci.yml` (`package-helm-chart`) | Run in course GitLab; `helm lint`/`helm template` locally. |
-| Chart uses `repository:tag` for all three applications, Vault host/port/token, requests/limits, VPA off, report HPA max 3 | `sausage-store-chart/values.yaml`, `sausage-store-chart/charts/*/templates/` | `helm lint`, `helm template`; inspect rendered resources. |
+| Chart uses `repository:tag` for all three applications, Vault host/port/token, requests/limits, VPA off by default; report HPA disabled by default because the cluster has no metrics-server (`maxReplicas: 3` when enabled) | `sausage-store-chart/values.yaml`, `sausage-store-chart/charts/*/templates/` | `helm lint`, `helm template`; inspect rendered resources. |
 | ArgoCD Application with Nexus source, namespace, auto-sync without prune/self-heal; manual UI setup | `docs/argocd/application.yaml`, `docs/argocd/README.md` | `yamllint docs/argocd/application.yaml`; create and sync in course ArgoCD. |
 | Public GitHub repository link and ArgoCD Application link | Section 1 above | Submit both links. |
 
