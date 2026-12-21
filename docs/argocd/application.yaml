@@ -2,7 +2,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: sausage-store
+  name: sausage-store-s15849725
   namespace: argocd
 spec:
   project: s15849725

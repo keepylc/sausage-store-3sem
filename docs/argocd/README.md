@@ -39,7 +39,7 @@ chart keeps class `nginx` and TLS secret
      `ep-namespace-*`).
    No edits are needed if these values are already present.
 4. Open **Applications → New App** and fill in:
-   - **Application Name:** `sausage-store`;
+   - **Application Name:** `sausage-store-s15849725` (unique student name; other students also deploy `sausage-store`);
    - **Project:** `s15849725`;
    - **Repository URL:** the Nexus URL from step 2;
    - **Chart:** `sausage-store`;

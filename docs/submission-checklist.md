@@ -5,33 +5,34 @@ Course: «Infrastructure as Code и системы управления конф
 concrete files and commands. The public runbook is
 [../README.md](../README.md).
 
-## 1. Submission links (fill in before submitting)
+## 1. Submission links
 
 The course requires **one public GitHub repository** containing all three parts
 and the **ArgoCD Application link** in addition to the repository link.
 
 | Item | Value to submit | Requirement |
 | --- | --- | --- |
-| Public GitHub repository | `https://github.com/<github-login>/sausage-store` | Repository is public and contains `.gitlab-ci.yml`, `infra/`, `ansible/`, `sausage-store-chart/`, `docs/argocd/`, this checklist and the README. |
-| ArgoCD Application | `https://<argocd-host>/applications/sausage-store` | Open the Application in the course ArgoCD, copy the browser URL, and submit it together with the GitHub link. The Application must show **Healthy** and **Sync OK**. |
+| Public GitHub repository | `https://github.com/keepylc/sausage-store-3sem` | Repository is public and contains `.gitlab-ci.yml`, `infra/`, `ansible/`, `sausage-store-chart/`, `docs/argocd/`, this checklist and the README. |
+| ArgoCD Application | `https://argocd.infra.students-projects.ru/applications/sausage-store-s15849725` | Open the Application in the course ArgoCD, copy the browser URL, and submit it together with the GitHub link. The Application must show **Healthy** and **Synced**. |
 
-Fill in both links after publishing the repository and creating the
-Application.
+The Application is deployed and currently shows **Healthy** and **Synced**; the
+ingress `https://s15849725.2sem.students-projects.ru` returns the frontend and
+`/api/products` returns product data.
 
 ## 2. Values to prepare before running the pipelines
 
 | Placeholder | Source |
 | --- | --- |
-| `<github-login>` | GitHub account that owns the public `sausage-store` repository. |
+| `<github-login>` | `keepylc` — GitHub account that owns the public `sausage-store-3sem` repository. |
 | `<gitlab-login>` | `s15849725` — course GitLab login; also the ArgoCD project name. |
 | `<namespace-from-activation>` | `ep-namespace-1ba945ed6f7d40bf80740697-g1` — issued at <https://infra.education-services.ru/activate/devops-magistracy-project-3sem>; matches the ArgoCD project destinations (`ep-namespace-*`). |
 | `<nexus-helm-repo>` | `s15849725-helm` — hosted Helm repository in Nexus. |
-| `<dockerhub-username>` | Docker Hub namespace used as `DOCKERHUB_USERNAME`. |
-| `<dev-vm-ip>` | `vm_dev_external_ip` Terraform output / `apply` dotenv artifact. |
-| `<vault-token>` | Root token from `docker logs vault` after the Ansible run; store as masked `VAULT_TOKEN`. |
-| `1.0.<pipeline-iid>` | Chart version produced by `package-helm-chart` (`CI_PIPELINE_IID`). |
-| `<git-sha>` | `CI_COMMIT_SHORT_SHA` built by `build-and-push-images`; use this, not `latest`. |
-| `<postgres-password>`, `<mongo-root-password>`, `<mongo-reports-password>` | Generated values; the report URI and Vault's `spring.data.mongodb.uri` must agree. |
+| `<dockerhub-username>` | `keepylc` — Docker Hub namespace used as `DOCKERHUB_USERNAME`. |
+| `<dev-vm-ip>` | `89.169.141.226` — `vm_dev_external_ip` Terraform output. |
+| `<vault-token>` | Root token from `docker logs vault`; stored in ArgoCD/masked CI variables, never in git. |
+| `1.0.<pipeline-iid>` | Chart version produced by `package-helm-chart` (`CI_PIPELINE_IID`); current deployment uses `1.0.28`. |
+| `<git-sha>` | `CI_COMMIT_SHORT_SHA` built by `build-and-push-images`; current deployment uses `cba86c42`. |
+| `<postgres-password>`, `<mongo-root-password>`, `<mongo-reports-password>` | Set in ArgoCD values; the report URI and Vault's `spring.data.mongodb.uri` match. |
 
 ## 3. Required repository layout
 
