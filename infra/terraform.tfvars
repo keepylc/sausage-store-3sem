@@ -1,4 +1,2 @@
-# Non-secret placeholders only. Real values are injected via TF_VAR_* in CI.
-cloud_id       = "cloud-id-placeholder"
-folder_id      = "folder-id-placeholder"
-ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCplaceholder replace-me"
+# Real values are supplied through TF_VAR_* environment variables in CI.
+# Do not put placeholders here: terraform.tfvars overrides TF_VAR_*.
