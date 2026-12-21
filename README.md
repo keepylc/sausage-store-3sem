@@ -35,6 +35,80 @@ frontend ──> backend ──> PostgreSQL
   is enabled; pruning and self-healing are disabled (`prune: false`,
   `selfHeal: false`).
 
+## Repository layout
+
+```text
+.
+├── .gitlab-ci.yml              # OPERATION-driven pipeline: terraform / ansible / k8s
+├── .yamllint                   # syntax checks for plain YAML
+├── infra/                      # Terraform: VPC, subnet, SG, vm-dev, vm-prod, outputs
+│   ├── terraform.rc            # Yandex Cloud provider mirror for the CI runner
+│   ├── .checkov.yml            # Checkov config (soft-fail) and custom policies
+│   ├── custom_policies/        # custom policy: instances must have labels
+│   └── test/                   # Terratest VM and security-group checks
+├── ansible/                    # Docker/Vault roles, inventory, playbook
+├── backend/, frontend/, backend-report/  # application sources and Dockerfiles
+├── sausage-store-chart/        # umbrella chart and subcharts
+├── docs/argocd/                # Application manifest and ArgoCD UI runbook
+├── docs/submission-checklist.md# course checklist mapping and submission links
+└── README.md                   # this runbook
+```
+
+## Current deployment (2026-12-21)
+
+| Item | Value |
+| --- | --- |
+| Public GitHub repository | <https://github.com/keepylc/sausage-store-3sem> |
+| Course GitLab fork | <https://cloud-services-engineer.gitlab.students-projects.ru/s15849725/sausage-store-3semester> |
+| Yandex Cloud / folder | `cloud-brailserver` / `b1gujdcg7oeo2ven4css` / `b1ghv4fnphto7fnpj44g` |
+| Terraform state | GitLab project `225`, state `sausage-store` |
+| VMs | `vm-dev` `89.169.141.226`, `vm-prod` `89.169.148.155` |
+| Vault | `http://89.169.141.226:8200`, dev mode, KV v2 `kv/sausage-store` |
+| Kubernetes namespace | `ep-namespace-1ba945ed6f7d40bf80740697-g1` |
+| ArgoCD project / Application | `s15849725` / `sausage-store-s15849725` |
+| ArgoCD Application URL | <https://argocd.infra.students-projects.ru/applications/sausage-store-s15849725> |
+| Ingress | <https://s15849725.2sem.students-projects.ru> |
+| Nexus Helm repository | `s15849725-helm` |
+| Deployed chart / image tag | `1.0.28` / `cba86c42` |
+| Docker Hub images | `keepylc/sausage-backend`, `keepylc/sausage-frontend`, `keepylc/sausage-backend-report` |
+
+ArgoCD shows **Healthy / Synced**; all pods in the namespace are `Running`,
+the ingress returns the frontend, and `/api/products` returns product data from
+PostgreSQL. Secrets (Vault token, database passwords, service-account key) are
+not stored in this repository; they live in ArgoCD values and masked CI/CD
+variables.
+
+## Implementation notes for the reviewer
+
+- The shared runner has a shell executor and a Docker executor; image-based jobs
+  are tagged `docker`, and the `docker` / `helm` / `checkov` images clear their
+  entrypoints so GitLab runs shell scripts.
+- `infra/terraform.rc` is loaded through `TF_CLI_CONFIG_FILE` because
+  `registry.terraform.io` is geo-blocked from the runner; providers are installed
+  from the Yandex Cloud mirror.
+- `infra/terraform.tfvars` intentionally contains no values: Terraform's
+  `terraform.tfvars` overrides `TF_VAR_*`, so real values come only from CI/CD
+  variables.
+- The Ansible job passes the inventory explicitly (`-i inventory/vm.yml`): the
+  runner checkout directory is world-writable, so Ansible ignores `ansible.cfg`
+  placed there.
+- The namespace enforces PodSecurity `restricted`: all workloads run as non-root
+  with numeric users/groups, `allowPrivilegeEscalation: false`, dropped
+  capabilities and `seccompProfile: RuntimeDefault`. The images use
+  `eclipse-temurin:16-jdk-alpine`, `nginxinc/nginx-unprivileged:1.27-alpine` and
+  non-root users for backend and backend-report.
+- Backend-report HPA is disabled by default (`backend-report.hpa.enabled=false`)
+  because the course cluster has no metrics-server; enabling it would make the
+  Application `Degraded`. Backend uses the `Recreate` strategy so the rolling
+  update temporarily does not exceed the namespace memory-request quota.
+- `mongodb-init` is a regular idempotent Job (no Helm hook annotations) so ArgoCD
+  runs it after MongoDB is ready; it creates the `reports` user only if missing.
+- The ArgoCD Application is named `sausage-store-s15849725` because other
+  students deploy Applications named `sausage-store` in the shared ArgoCD.
+- Vault runs in dev mode for the course: in-memory storage, no TLS, root token in
+  the container log. This is intentional for the exercise; production would use
+  persistent storage and proper auth.
+
 ## Prerequisites
 
 ### Accounts and services
@@ -66,7 +140,7 @@ frontend ──> backend ──> PostgreSQL
 | `yc` CLI | Optional; useful for manual cloud checks |
 
 Live cloud, GitLab, Nexus and ArgoCD access is **not** required for local
-validation and is not available in this workspace.
+validation; those checks run in CI or the prepared course environment.
 
 ## CI/CD variables
 
@@ -227,8 +301,8 @@ image tags before syncing again.
 
 ## Teardown
 
-1. In ArgoCD, delete the `sausage-store` Application. Because `prune` is
-   disabled, verify the namespace and delete any leftover workloads, Services
+1. In ArgoCD, delete the `sausage-store-s15849725` Application. Because `prune`
+   is disabled, verify the namespace and delete any leftover workloads, Services
    and PVCs manually if they are no longer needed.
 2. In GitLab, run a pipeline with `OPERATION=terraform` and start the manual
    `destroy` job. It runs `terraform destroy -auto-approve`; check its log even
@@ -291,8 +365,10 @@ course-to-file mapping.
 - The course security group allows SSH and Vault from `0.0.0.0/0` because the
   VM addresses are dynamic. Restrict the CIDR ranges outside this exercise.
 - `sausage-store-chart/values.yaml` contains starter placeholders such as
-  `someToken` and default database passwords. Override them in ArgoCD values;
-  do not commit real replacements. Use immutable image SHA tags.
+  `someToken` and sandbox database passwords. The course deployment overrides the
+  image tags, Vault host/token and ingress in ArgoCD values; database defaults
+  remain for the sandbox. Never put production secrets in git; use ArgoCD values
+  and immutable image SHA tags.
 - Use masked CI variables for `AUTHORIZED_KEY`, `SSH_PRIVATE_KEY`,
   `DOCKERHUB_TOKEN`, `NEXUS_PASSWORD`, `VAULT_TOKEN` and fallback
   `TF_HTTP_PASSWORD`.
@@ -326,8 +402,10 @@ Open <http://localhost>.
 
 ## Submission
 
-Submit the public GitHub repository link together with the ArgoCD Application
-link. The repository must stay public and contain this README, `.gitlab-ci.yml`,
-`infra/`, `ansible/`, `sausage-store-chart/`, `docs/argocd/` and the submission
-checklist. See [docs/submission-checklist.md](docs/submission-checklist.md) for
-the exact mapping and the links to fill in before submitting.
+The repository is published at
+<https://github.com/keepylc/sausage-store-3sem> and the ArgoCD Application is
+<https://argocd.infra.students-projects.ru/applications/sausage-store-s15849725>.
+Submit these two links. The repository contains this README,
+`.gitlab-ci.yml`, `infra/`, `ansible/`, `sausage-store-chart/`, `docs/argocd/`
+and [docs/submission-checklist.md](docs/submission-checklist.md) with the exact
+course-to-file mapping and current values.
