@@ -72,11 +72,12 @@ frontend ──> backend ──> PostgreSQL
 | Deployed chart / image tag | `1.0.28` / `cba86c42` |
 | Docker Hub images | `keepylc/sausage-backend`, `keepylc/sausage-frontend`, `keepylc/sausage-backend-report` |
 
-ArgoCD shows **Healthy / Synced**; all pods in the namespace are `Running`,
-the ingress returns the frontend, and `/api/products` returns product data from
-PostgreSQL. Secrets (Vault token, database passwords, service-account key) are
-not stored in this repository; they live in ArgoCD values and masked CI/CD
-variables.
+The course GitLab fork runs the CI pipelines; the public GitHub repository is
+the submission copy and both are kept in sync. ArgoCD shows **Healthy / Synced**;
+all pods in the namespace are `Running`, the ingress returns the frontend, and
+`/api/products` returns product data from PostgreSQL. Secrets (Vault token,
+database passwords, service-account key) are not stored in this repository; they
+live in ArgoCD values and masked CI/CD variables.
 
 ## Implementation notes for the reviewer
 
