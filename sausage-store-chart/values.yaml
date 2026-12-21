@@ -18,7 +18,7 @@ frontend:
     host: sausage-store.example.com
     path: /
     pathType: Prefix
-  containerPort: 80
+  containerPort: 8080
   image:
     repository: <your-dockerhub>/sausage-frontend
     tag: latest

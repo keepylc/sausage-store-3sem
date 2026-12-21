@@ -18,15 +18,19 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main .
 
 
 ######## Start a new stage from scratch #######
-FROM alpine:latest  
+FROM alpine:latest
 
-WORKDIR /root/
+RUN addgroup -S -g 10002 app \
+    && adduser -S -u 10002 -G app -s /bin/false -D -H app
+WORKDIR /app
 
 # Copy the Pre-built binary file from the previous stage
-COPY --from=builder /app/main .
+COPY --from=builder --chown=10002:10002 /app/main ./main
 
 # Expose port 8080 to the outside world
 EXPOSE 8080
 
+USER 10002:10002
+
 # Command to run the executable
-CMD ["./main"] 
+CMD ["./main"]

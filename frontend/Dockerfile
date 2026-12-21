@@ -5,6 +5,6 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-FROM nginx:latest
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY --from=builder /usr/src/app/dist/frontend/* /usr/share/nginx/html/
-EXPOSE 80
+EXPOSE 8080
