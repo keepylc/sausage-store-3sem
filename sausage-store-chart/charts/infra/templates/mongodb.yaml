@@ -67,9 +67,6 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: mongodb-init
-  annotations:
-    helm.sh/hook: "post-install"
-    helm.sh/hook-weight: "5"  # Вес, чтобы Job выполнялся после StatefulSet
 spec:
   template:
     spec:
@@ -102,11 +99,15 @@ spec:
           done
           mongosh --host mongodb --username ${MONGO_INITDB_ROOT_USERNAME} --password ${MONGO_INITDB_ROOT_PASSWORD} --authenticationDatabase admin --eval "
             db = db.getSiblingDB('${MONGO_REPORTS_DATABASE}');
-            db.createUser({
-              user: '${MONGO_REPORTS_USERNAME}',
-              pwd: '${MONGO_REPORTS_PASSWORD}',
-              roles: [{ role: 'readWrite', db: '${MONGO_REPORTS_DATABASE}' }]
-            });
+            if (!db.getUser('${MONGO_REPORTS_USERNAME}')) {
+              db.createUser({
+                user: '${MONGO_REPORTS_USERNAME}',
+                pwd: '${MONGO_REPORTS_PASSWORD}',
+                roles: [{ role: 'readWrite', db: '${MONGO_REPORTS_DATABASE}' }]
+              });
+            } else {
+              print('reports user already exists');
+            }
           "
       restartPolicy: OnFailure
   backoffLimit: 4

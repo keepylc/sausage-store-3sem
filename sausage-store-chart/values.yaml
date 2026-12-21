@@ -103,6 +103,8 @@ backend-report:
     limits:
       memory: "256Mi"
       cpu: "200m"
+  hpa:
+    enabled: false
   minReplicas: 1
   maxReplicas: 3
   metrics:
