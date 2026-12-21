@@ -125,8 +125,9 @@ ansible-deploy:
     - chmod 600 "$SSH_PRIVATE_KEY"
   script:
     - cd ansible
-    - ansible-playbook --syntax-check vault-playbook.yml
-    - ansible-playbook vault-playbook.yml
+    - ansible-inventory -i inventory/vm.yml --list >/dev/null
+    - ansible-playbook -i inventory/vm.yml --syntax-check vault-playbook.yml
+    - ansible-playbook -i inventory/vm.yml vault-playbook.yml
 
 destroy:
   extends: .terraform_job
